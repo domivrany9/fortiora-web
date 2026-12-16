@@ -124,6 +124,122 @@
     sync();
   }
 
+
+  // ---------- Report diagnostiky: posuvník = týždne spolupráce (ukážkové čísla) ----------
+  const rep = document.getElementById('report');
+  if (rep) {
+    const ASYM = [14, 13, 11.5, 10, 9, 8, 7, 6.5, 6];
+    const wkIn = document.getElementById('wk');
+    const $ = (id) => document.getElementById(id);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const at = (arr, w) => { const i = Math.min(7, Math.floor(w)); return lerp(arr[i], arr[i + 1], w - i); };
+    const yOf = (a) => 100 - (a / 16) * 100 + 4;
+    const xOf = (w) => (w / 8) * 320;
+    const grid = rep.querySelector('.c-grid');
+    grid.setAttribute('d', 'M0 ' + yOf(10).toFixed(1) + 'h320');
+    function draw(w) {
+      const t = w / 8;
+      const l = lerp(356, 398, t), r = lerp(412, 424, t), rom = lerp(118, 135, t), asym = at(ASYM, w);
+      $('wk-num').textContent = String(Math.round(w));
+      $('val-l').textContent = Math.round(l) + ' N';
+      $('val-r').textContent = Math.round(r) + ' N';
+      $('val-asym').textContent = asym.toFixed(asym % 1 ? 1 : 0).replace('.', ',') + ' %';
+      $('val-rom').textContent = Math.round(rom) + '°';
+      $('bar-l').style.setProperty('--v', (l / 450).toFixed(3));
+      $('bar-r').style.setProperty('--v', (r / 450).toFixed(3));
+      $('g-arc').style.setProperty('--off', (180 - (rom / 135) * 180).toFixed(1));
+      const pts = [];
+      for (let i = 0; i <= Math.floor(w); i++) pts.push(xOf(i).toFixed(1) + ',' + yOf(ASYM[i]).toFixed(1));
+      pts.push(xOf(w).toFixed(1) + ',' + yOf(asym).toFixed(1));
+      $('c-line').setAttribute('points', pts.join(' '));
+      $('c-dot').setAttribute('cx', xOf(w).toFixed(1));
+      $('c-dot').setAttribute('cy', yOf(asym).toFixed(1));
+      wkIn.style.setProperty('--p', (t * 100).toFixed(1) + '%');
+      wkIn.setAttribute('aria-valuetext', Math.round(w) + '. týždeň, rozdiel strán ' + Math.round(asym) + ' percent');
+    }
+    let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    wkIn.addEventListener('input', () => { stop(); draw(Number(wkIn.value)); });
+    wkIn.addEventListener('pointerdown', stop);
+    wkIn.addEventListener('keydown', stop);
+    wkIn.addEventListener('change', () => { wkIn.value = String(Math.round(Number(wkIn.value))); draw(Number(wkIn.value)); });
+    draw(0);
+    // Prvé zobrazenie: report sa „nameria“ od 0. po 8. týždeň (raz, dá sa chytiť a prerušiť)
+    const play = () => {
+      if (reduceMotion.matches) { wkIn.value = '8'; draw(8); return; }
+      const t0 = performance.now(), dur = 1800;
+      const step = (now) => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        wkIn.value = String(e * 8); draw(e * 8);
+        if (k < 1 && raf) raf = requestAnimationFrame(step); else raf = 0;
+      };
+      raf = requestAnimationFrame(step);
+    };
+    if ('IntersectionObserver' in window) {
+      const once = new IntersectionObserver(([en]) => { if (en.isIntersecting) { once.disconnect(); setTimeout(play, 250); } }, { threshold: 0.45 });
+      once.observe(rep);
+    } else { play(); }
+  }
+
+  // ---------- Plánovač týždňa (ukážka rozdelenia 1 až 4 tréningov) ----------
+  const weekEl = document.getElementById('week-days');
+  if (weekEl) {
+    const DAYS = ['Po', 'Ut', 'St', 'Št', 'Pi', 'So', 'Ne'];
+    const PLAN = {
+      1: ['Celé telo'],
+      2: ['Sila', 'Sila + kondícia'],
+      3: ['Sila', 'Mobilita', 'Sila + kondícia'],
+      4: ['Sila nohy', 'Sila trup', 'Mobilita', 'Kondícia']
+    };
+    const sel = new Set([0, 2, 4]);
+    const prev = {};
+    const btns = DAYS.map((d, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wd';
+      b.innerHTML = '<span class="d"></span><span class="t"></span><span class="pm" aria-hidden="true"></span>';
+      b.querySelector('.d').textContent = d;
+      b.addEventListener('click', () => {
+        if (sel.has(i)) { if (sel.size > 1) sel.delete(i); }
+        else if (sel.size < 4) sel.add(i);
+        else { const first = [...sel].sort((a, c) => a - c)[0]; sel.delete(first); sel.add(i); }
+        render();
+      });
+      weekEl.appendChild(b);
+      return b;
+    });
+    function render() {
+      const days = [...sel].sort((a, c) => a - c);
+      const plan = PLAN[days.length];
+      document.getElementById('week-n').textContent = String(days.length);
+      btns.forEach((b, i) => {
+        const k = days.indexOf(i);
+        const label = k >= 0 ? plan[k] : 'Voľno';
+        const t = b.querySelector('.t');
+        if (prev[i] !== undefined && prev[i] !== label) { b.classList.remove('changed'); void b.offsetWidth; b.classList.add('changed'); }
+        prev[i] = label;
+        t.textContent = label;
+        b.querySelector('.pm').textContent = k >= 0 ? '−' : '+';
+        b.setAttribute('aria-pressed', String(k >= 0));
+        b.setAttribute('aria-label', DAYS[i] + ': ' + label);
+      });
+      const n = days.length;
+      document.getElementById('week-n').nextSibling.textContent = n === 1 ? ' tréning týždenne ' : (n < 5 ? ' tréningy týždenne ' : ' tréningov týždenne ');
+    }
+    render();
+  }
+
+  // ---------- Žiara pod kurzorom na kartách (len myš) ----------
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.spot').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
+
   // ---------- Masáž 30 / 60 min ----------
   function renderMassage() {
     document.querySelectorAll('[data-massage]').forEach((b) => {
@@ -271,7 +387,7 @@
 
   // ---------- Náhľad farebných tém: index.html?nahlad=1 (klienti ho nevidia) ----------
   const params = new URLSearchParams(location.search);
-  const THEMES = { signal: '#FF5A1F', volt: '#D4FF3A', kobalt: '#3D5CFF', zlata: '#C9A46A' };
+  const THEMES = { fialova: '#9B5CFF', ultra: '#7C3AED', lila: '#C29BFF' };
   const hash = location.hash.slice(1);
   const wanted = params.get('farba') || (THEMES[hash] ? hash : null);
   if (wanted && THEMES[wanted]) document.documentElement.dataset.farba = wanted;

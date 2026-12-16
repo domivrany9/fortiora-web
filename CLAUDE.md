@@ -14,7 +14,9 @@ Prenesené z návrhu v Claude Design („Fortiora – návrh webu“) do čisté
 
 ## Pravidlá
 - Texty na webe po slovensky, tykanie, bez zdrobnenín.
-- Farby: čierna `#0D0D0C`, krémová `#F3F1EC`, akcent „Signal“ `#FF5A1F` (text na krémovej `#B83A0B`). Alternatívne témy: volt, kobalt, zlata.
+- Farby (Dominik 16. 12.): fialová, čierna, sivá. Čierna `#0B0B0C`, sivé plochy `#111113`/`#1E1E21`, sivý text `#A1A1A6`, akcent `#9B5CFF` (text na čiernej `#B07CFF`). Odtiene na porovnanie: ultra, lila.
+- Celá stránka je zrnitá (`body::after`), tlačidlá a dni sú šikmé (skewX -14°), pred nadpismi sekcií je `//` ako v Dominikovom návrhu.
+- Interaktívne prvky: report diagnostiky s posuvníkom týždňov, plánovač týždňa (fialový pás), bežiaci pás, služby v riadkoch, žiara pod kurzorom.
 - Akcent len na dôležité veci (CTA, čísla, bodka za nadpisom). Nadpisy končia akcentovou bodkou (trieda `.dot`).
 - Písma: Archivo Expanded Black Italic (nadpisy, `--disp`), Inter (text).
 - Fotky čiernobiele cez `--photo-filter`.
@@ -28,5 +30,5 @@ Prenesené z návrhu v Claude Design („Fortiora – návrh webu“) do čisté
 - Doplniť všetko v `[hranatých zátvorkách]`: ceny, dĺžky terapií, priezviská, história, certifikáty, príbehy klientov, Google hodnotenie, kontakt, IČO, sociálne siete, adresu Just Gymu.
 - Booking je len ukážka – napojiť na Google Kalendár (napr. Cal.com embed).
 - EN preklad pokrýva navigáciu, hero, nadpisy sekcií a záverečnú výzvu.
-- Vybrať finálny znak loga (odporúčaný A „Progres“) a farbu (odporúčaná Signal).
+- Vybrať finálny znak loga (odporúčaný A „Progres“) a odtieň fialovej.
 - Otestovať na reálnom telefóne (sticky hover, safe area, video).
