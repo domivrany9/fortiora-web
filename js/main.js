@@ -1,30 +1,42 @@
-// Fortiora – interaktivita: jazyk SK/EN, dĺžka masáže, booking (ukážka), FAQ, recenzie.
+// Fortiora – interaktivita: jazyk SK/EN, menu, odhaľovanie sekcií, masáž 30/60 min,
+// ukážkový booking, FAQ, recenzie a náhľad farebných tém (?nahlad=1).
 (function () {
   'use strict';
 
   const state = { lang: 'sk', massage: 60, mode: 'osobne', day: 12, slot: 1, open: 0 };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // ---------- Preklady (zatiaľ len hero a navigácia, ako v návrhu) ----------
+  // ---------- Preklady (navigácia, hero, nadpisy sekcií a záverečná výzva) ----------
   const T = {
     sk: {
-      navCta: 'Nezáväzná konzultácia',
-      eyebrow: 'Silový tréning · Fyzioterapia · Diagnostika',
-      h1: 'Silnejší\nkaždým dňom.',
-      h1b: 'tréning postavený na dátach, nie na odhadoch.',
-      lead: 'Spájame silový a kondičný tréning s fyzioterapiou. Najprv zistíme, kde si, potom postavíme plán, ktorý ťa dostane ďalej – bez zranení a bez zbytočných kôl.',
+      n1: 'Ako pomáhame', n2: 'Diagnostika', n3: 'Služby', n4: 'Tím', n5: 'Otázky',
+      navCta: 'Konzultácia zdarma',
+      t1: 'Silový tréning', t2: 'Fyzioterapia', t3: 'Diagnostika',
+      h1: 'Silnejší každým dňom',
+      h1b: 'Tréner a fyzioterapeut. Jeden plán.',
+      lead: 'Dominik ťa naučí trénovať silu, Matej sa postará, aby to telo vydržalo. Začíname meraním, nie odhadom, a na tvojom pláne pracujeme spolu od prvého dňa.',
       cta: 'Rezervovať konzultáciu zdarma',
-      cta2: 'Pozrieť služby',
-      note: 'Úvodná konzultácia je nezáväzná, trvá cca 60 minút, osobne alebo online.'
+      cta2: 'Ako to funguje',
+      note: 'Prvá konzultácia je zadarmo a nezáväzná. Cca 60 minút, v Just Gyme v Prešove alebo online.',
+      e1: 'S čím prichádzaš',
+      s1: 'Ako ti pomôžeme', s2: 'Vyber si, ako chceš trénovať', s3: 'Tri kroky, žiadne zbytočné kolá',
+      s4: 'S kým sa budeš stretávať', s5: 'Rezervuj si konzultáciu', s6: 'Časté otázky',
+      ctaH: 'Bodka za odkladaním.', ctaP: 'Prvý krok je rozhovor. Hodina, ktorá ťa nič nestojí.', ctaB: 'Vybrať termín'
     },
     en: {
+      n1: 'How we help', n2: 'Assessment', n3: 'Services', n4: 'Team', n5: 'FAQ',
       navCta: 'Free consultation',
-      eyebrow: 'Strength training · Physiotherapy · Diagnostics',
-      h1: 'Stronger\nevery day.',
-      h1b: 'training built on data, not guesswork.',
-      lead: 'We combine strength and conditioning with physiotherapy. First we find out where you are, then we build a plan that moves you forward, without injuries or wasted time.',
+      t1: 'Strength training', t2: 'Physiotherapy', t3: 'Assessment',
+      h1: 'Stronger every day',
+      h1b: 'A coach and a physio. One plan.',
+      lead: 'Dominik teaches you to train for strength, Matej makes sure your body can take it. We start by measuring, not guessing, and work on your plan together from day one.',
       cta: 'Book a free consultation',
-      cta2: 'See services',
-      note: 'The first consultation is free and non-binding, about 60 minutes, in person or online.'
+      cta2: 'How it works',
+      note: 'The first consultation is free and non-binding. About 60 minutes, at Just Gym in Prešov or online.',
+      e1: 'What brings you here',
+      s1: 'How we help', s2: 'Choose how you want to train', s3: 'Three steps, no wasted laps',
+      s4: 'Who you will work with', s5: 'Book a consultation', s6: 'FAQ',
+      ctaH: 'No more putting it off.', ctaP: 'The first step is a conversation. An hour that costs you nothing.', ctaB: 'Pick a time'
     }
   };
 
@@ -38,10 +50,79 @@
       b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang));
     });
   }
-
   document.querySelectorAll('[data-lang]').forEach((b) => {
     b.addEventListener('click', () => { state.lang = b.dataset.lang; renderLang(); });
   });
+
+  // ---------- Navigácia: okraj až po odskrolovaní, mobilné menu ----------
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const menuBtn = nav.querySelector('.menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  function setMenu(open) {
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+    if (open) menu.querySelector('a').focus({ preventScroll: true });
+  }
+  menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  });
+  window.matchMedia('(min-width: 981px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+  // ---------- Odhaľovanie sekcií: raz, pri vstupe do obrazovky ----------
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('in'));
+  }
+
+  // Vysvetľujúca animácia diagnostiky beží len vtedy, keď je vidieť
+  if ('IntersectionObserver' in window) {
+    const loop = new IntersectionObserver((entries) => {
+      entries.forEach((en) => en.target.classList.toggle('paused', !en.isIntersecting));
+    });
+    document.querySelectorAll('.anim').forEach((el) => { el.classList.add('paused'); loop.observe(el); });
+  }
+
+
+  // ---------- Hero video: bez zvuku, len ak používateľ nechce obmedziť pohyb; dá sa pozastaviť ----------
+  const video = document.querySelector('.hero-video');
+  const vBtn = document.querySelector('.video-toggle');
+  if (video && vBtn) {
+    let userPaused = false;
+    const sync = () => {
+      const paused = video.paused;
+      vBtn.setAttribute('aria-pressed', String(paused));
+      vBtn.querySelector('.sr-only').textContent = paused ? 'Prehrať video' : 'Pozastaviť video';
+    };
+    const tryPlay = () => { const p = video.play(); if (p) p.catch(() => {}); };
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    vBtn.addEventListener('click', () => {
+      if (video.paused) { userPaused = false; tryPlay(); } else { userPaused = true; video.pause(); }
+    });
+    if (!reduceMotion.matches) {
+      vBtn.hidden = false;
+      tryPlay();
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([en]) => {
+          if (!en.isIntersecting) video.pause(); else if (!userPaused) tryPlay();
+        }).observe(video);
+      }
+    }
+    sync();
+  }
 
   // ---------- Masáž 30 / 60 min ----------
   function renderMassage() {
@@ -59,43 +140,49 @@
   const daysEl = document.getElementById('days');
   const slotsEl = document.getElementById('slots');
 
+  // Tlačidlá sa vytvoria raz; pri výbere sa mení len stav, takže prechody farieb môžu dobehnúť
+  const dayBtns = {};
+  for (let i = 0; i < 4; i++) { // Január 2027 začína v piatok → 4 prázdne bunky (Po–Št)
+    const b = document.createElement('span');
+    b.className = 'day empty';
+    daysEl.appendChild(b);
+  }
+  for (let d = 1; d <= 31; d++) {
+    const wd = (d + 3) % 7; // 0 = pondelok
+    const free = wd < 5 && d >= 4; // ukážkové voľné dni: pracovné dni od 4. 1.
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = String(d);
+    b.className = 'day' + (free ? ' free' : '');
+    b.disabled = !free;
+    b.setAttribute('aria-label', d + '. január' + (free ? ', voľné' : ', obsadené'));
+    if (free) b.addEventListener('click', () => { state.day = d; renderBooking(); });
+    dayBtns[d] = b;
+    daysEl.appendChild(b);
+  }
+  const slotBtns = TIMES.map((t, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t;
+    b.className = 'slot';
+    b.addEventListener('click', () => { state.slot = i; renderBooking(); });
+    slotsEl.appendChild(b);
+    return b;
+  });
+
   function renderBooking() {
     document.querySelectorAll('[data-mode]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode));
     });
-
-    // Január 2027 začína v piatok → 4 prázdne bunky (Po–Št)
-    daysEl.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'day empty'; b.disabled = true; b.setAttribute('aria-hidden', 'true');
-      daysEl.appendChild(b);
-    }
-    for (let d = 1; d <= 31; d++) {
-      const wd = (d + 3) % 7; // 0 = pondelok
-      const free = wd < 5 && d >= 4; // ukážkové voľné dni: pracovné dni od 4. 1.
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = String(d);
-      b.className = 'day' + (free ? ' free' : '') + (d === state.day ? ' sel' : '');
-      b.disabled = !free;
-      b.setAttribute('aria-label', d + '. január' + (free ? ', voľné' : ', obsadené'));
-      if (d === state.day) b.setAttribute('aria-pressed', 'true');
-      b.addEventListener('click', () => { state.day = d; renderBooking(); });
-      daysEl.appendChild(b);
-    }
-
-    slotsEl.innerHTML = '';
-    TIMES.forEach((t, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = t;
-      b.className = 'slot' + (i === state.slot ? ' sel' : '');
-      b.setAttribute('aria-pressed', String(i === state.slot));
-      b.addEventListener('click', () => { state.slot = i; renderBooking(); });
-      slotsEl.appendChild(b);
+    Object.entries(dayBtns).forEach(([d, b]) => {
+      const sel = Number(d) === state.day;
+      b.classList.toggle('sel', sel);
+      if (!b.disabled) b.setAttribute('aria-pressed', String(sel));
     });
-
+    slotBtns.forEach((b, i) => {
+      b.classList.toggle('sel', i === state.slot);
+      b.setAttribute('aria-pressed', String(i === state.slot));
+    });
     const dayLabel = state.day + '. január';
     document.getElementById('day-label').textContent = dayLabel;
     document.getElementById('book-cta').textContent =
@@ -105,43 +192,51 @@
     b.addEventListener('click', () => { state.mode = b.dataset.mode; renderBooking(); });
   });
 
-  // ---------- FAQ ----------
+  // ---------- FAQ: položky sa vytvoria raz, otváranie animuje výšku (CSS grid 0fr → 1fr) ----------
   const QA = [
-    ['Je úvodná konzultácia naozaj zadarmo?', 'Áno. Je nezáväzná, zistíme tvoje ciele a navrhneme ďalší postup. Nič nekupuješ.'],
-    ['Aký je rozdiel medzi online a hybridným coachingom?', 'Online prebieha celý na diaľku cez plán a videá. Hybrid kombinuje online plán s osobnými tréningami.'],
-    ['Potrebujem diagnostiku, ak nemám žiadne zranenie?', 'Odporúčame ju. Ukáže slabé miesta a obmedzenia skôr, než z nich vznikne zranenie.'],
-    ['Pre koho sú vaše služby?', 'Pre ľudí a športovcov po zraneniach, pre športovcov, ktorí chcú zlepšiť výkon, pre rekreačných športovcov, napríklad triatlonistov a maratóncov, aj pre bežných ľudí, ktorí chcú byť silnejší a zdravší.'],
-    ['Ako dlho trvá konzultácia a diagnostika?', 'Úvodná konzultácia trvá približne hodinu, diagnostika približne 1,5 hodiny.'],
-    ['Dá sa spolupracovať aj na diaľku?', 'Áno. Väčšinou sa stretávame osobne, ale ak si z diaľky, konzultáciu aj coaching vieme robiť online.'],
-    ['Kde prebiehajú osobné tréningy a terapie?', 'V Just Gyme v Prešove, kde aj sami trénujeme. [Doplniť adresu.]'],
-    ['Koľko stojí spolupráca?', 'Cenu nastavujeme individuálne podľa formy a rozsahu. Dozvieš sa ju na konzultácii.']
+    ['Je prvá konzultácia naozaj zadarmo?', 'Áno. Zistíme, čo chceš dosiahnuť, a navrhneme ďalší postup. Nič nekupuješ a nič nepodpisuješ.'],
+    ['Potrebujem diagnostiku, aj keď nemám zranenie?', 'Odporúčame ju. Ukáže slabé miesta a rozdiely medzi stranami skôr, než z nich vznikne zranenie.'],
+    ['Aký je rozdiel medzi online a hybridným coachingom?', 'Online prebieha celý na diaľku cez plán a videá. Hybrid spája online plán s osobnými tréningami v Just Gyme.'],
+    ['Pre koho je Fortiora?', 'Pre športovcov, ktorí chcú byť lepší, pre ľudí po zranení, pre rekreačných bežcov, triatlonistov či cyklistov aj pre každého, kto chce byť silnejší a hýbať sa bez bolesti.'],
+    ['Ako dlho trvá konzultácia a diagnostika?', 'Konzultácia trvá približne hodinu, diagnostika približne 90 minút.'],
+    ['Kde sa stretneme?', 'V Just Gyme na Záhradnej 35 v Prešove. Ak si z diaľky, konzultáciu aj coaching vieme robiť online.'],
+    ['Koľko stojí spolupráca?', 'Cenu nastavujeme podľa formy a rozsahu spolupráce. Povieme ti ju na konzultácii, skôr než sa rozhodneš.']
   ];
   const faqEl = document.getElementById('faq-list');
-
+  const faqItems = QA.map(([q, a], i) => {
+    const item = document.createElement('div');
+    item.className = 'faq-item';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'faq-q';
+    btn.id = 'faq-q-' + i;
+    btn.setAttribute('aria-controls', 'faq-a-' + i);
+    btn.append(document.createTextNode(q));
+    const pm = document.createElement('span');
+    pm.className = 'pm';
+    pm.setAttribute('aria-hidden', 'true');
+    btn.appendChild(pm);
+    const panel = document.createElement('div');
+    panel.className = 'faq-a';
+    panel.id = 'faq-a-' + i;
+    panel.setAttribute('role', 'region');
+    panel.setAttribute('aria-labelledby', btn.id);
+    const inner = document.createElement('div');
+    const p = document.createElement('p');
+    p.textContent = a;
+    inner.appendChild(p);
+    panel.appendChild(inner);
+    btn.addEventListener('click', () => { state.open = state.open === i ? -1 : i; renderFaq(); });
+    item.append(btn, panel);
+    faqEl.appendChild(item);
+    return { item, btn, panel };
+  });
   function renderFaq() {
-    faqEl.innerHTML = '';
-    QA.forEach(([q, a], i) => {
+    faqItems.forEach(({ item, btn, panel }, i) => {
       const open = state.open === i;
-      const item = document.createElement('div');
-      item.className = 'faq-item';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'faq-q';
+      item.classList.toggle('open', open);
       btn.setAttribute('aria-expanded', String(open));
-      btn.textContent = q;
-      const icon = document.createElement('span');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = open ? '−' : '+';
-      btn.appendChild(icon);
-      btn.addEventListener('click', () => { state.open = open ? -1 : i; renderFaq(); });
-      item.appendChild(btn);
-      if (open) {
-        const p = document.createElement('p');
-        p.className = 'faq-a';
-        p.textContent = a;
-        item.appendChild(p);
-      }
-      faqEl.appendChild(item);
+      panel.inert = !open;
     });
   }
 
@@ -151,32 +246,54 @@
     { text: '[Krátka recenzia klienta – 2 až 3 vety o skúsenosti.]', name: '[Meno P.]', service: 'Diagnostika' },
     { text: '[Krátka recenzia klienta – 2 až 3 vety o skúsenosti.]', name: '[Meno P.]', service: 'Hybridný coaching' }
   ];
-
   function renderReviews() {
     const el = document.getElementById('reviews');
-    el.innerHTML = '';
     REVIEWS.forEach((r) => {
       const fig = document.createElement('figure');
-      fig.style.cssText = 'margin: 0; background: #FFFFFF; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 18px';
+      fig.className = 'review';
       const stars = document.createElement('p');
+      stars.className = 'stars';
       stars.setAttribute('role', 'img');
       stars.setAttribute('aria-label', '5 z 5 hviezdičiek');
-      stars.style.cssText = 'margin: 0; color: #9A7438; letter-spacing: 4px; font-size: 16px';
       stars.textContent = '★★★★★';
       const quote = document.createElement('blockquote');
-      quote.style.cssText = 'margin: 0; font-size: 16px; line-height: 1.6; color: #2A2620';
       quote.textContent = r.text;
       const cap = document.createElement('figcaption');
-      cap.style.cssText = 'margin-top: auto; font-size: 14px';
       const name = document.createElement('strong');
       name.textContent = r.name;
       const svc = document.createElement('span');
-      svc.style.color = '#6B645A';
       svc.textContent = ' · ' + r.service;
       cap.append(name, svc);
       fig.append(stars, quote, cap);
       el.appendChild(fig);
     });
+  }
+
+  // ---------- Náhľad farebných tém: index.html?nahlad=1 (klienti ho nevidia) ----------
+  const params = new URLSearchParams(location.search);
+  const THEMES = { signal: '#FF5A1F', volt: '#D4FF3A', kobalt: '#3D5CFF', zlata: '#C9A46A' };
+  const wanted = params.get('farba');
+  if (wanted && THEMES[wanted]) document.documentElement.dataset.farba = wanted;
+  if (params.has('nahlad')) {
+    const box = document.createElement('div');
+    box.className = 'swatches';
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Farebná téma (náhľad)');
+    Object.entries(THEMES).forEach(([name, color]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.background = color;
+      b.title = name;
+      b.setAttribute('aria-label', 'Téma ' + name);
+      const sync = () => b.setAttribute('aria-pressed', String(document.documentElement.dataset.farba === name));
+      b.addEventListener('click', () => {
+        document.documentElement.dataset.farba = name;
+        box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      });
+      sync();
+      box.appendChild(b);
+    });
+    document.body.appendChild(box);
   }
 
   renderLang();
