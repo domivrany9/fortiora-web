@@ -272,9 +272,10 @@
   // ---------- Náhľad farebných tém: index.html?nahlad=1 (klienti ho nevidia) ----------
   const params = new URLSearchParams(location.search);
   const THEMES = { signal: '#FF5A1F', volt: '#D4FF3A', kobalt: '#3D5CFF', zlata: '#C9A46A' };
-  const wanted = params.get('farba');
+  const hash = location.hash.slice(1);
+  const wanted = params.get('farba') || (THEMES[hash] ? hash : null);
   if (wanted && THEMES[wanted]) document.documentElement.dataset.farba = wanted;
-  if (params.has('nahlad')) {
+  if (params.has('nahlad') || hash === 'nahlad' || THEMES[hash]) {
     const box = document.createElement('div');
     box.className = 'swatches';
     box.setAttribute('role', 'group');
@@ -293,6 +294,11 @@
       sync();
       box.appendChild(b);
     });
+    const doc = document.createElement('a');
+    doc.href = 'navrh-loga.html';
+    doc.textContent = 'Logo a farby →';
+    doc.className = 'swatch-link';
+    box.appendChild(doc);
     document.body.appendChild(box);
   }
 
