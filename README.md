@@ -10,6 +10,6 @@ npx serve .
 
 **Claude Code:** otvor terminál v tomto priečinku a spusti `claude`. Kontext projektu je v `CLAUDE.md`.
 
-**Náhľad farieb:** `index.html?nahlad=1` ukáže v rohu prepínač tém (Signal, Volt, Kobalt, Zlatá). Konkrétnu tému otvoríš aj priamo, napr. `index.html#nahlad`.
+**Náhľad farieb:** `index.html#nahlad` (alebo `?nahlad=1`) ukáže v rohu prepínač doplnkovej farby (petrolejová, námornícka, grafitová).
 
 **Návrh loga a farieb:** `navrh-loga.html` (interný podklad, neindexuje sa).
