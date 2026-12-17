@@ -26,6 +26,7 @@
   --accent-ink: #B8452F;
   --on-accent: #1D1D21;       /* text na lososovom tlačidle (6,7 : 1) */
   --glow: rgba(250, 128, 114, .22);
+  --accent-light: #FF9F8F;    /* akcentový text na tmavých pásoch */
 
   /* Doplnková farba – grafitová (tmavé pásy: úvod, výzva, pätička, vybrané dni) */
   --deep: #232327;
@@ -52,12 +53,23 @@
 html[data-farba="petrol"]     { --deep: #0F3439; --deep-2: #0B272B; --deep-rgb: 15, 52, 57; }
 html[data-farba="namornicka"] { --deep: #16224A; --deep-2: #101936; --deep-rgb: 22, 34, 74; }
 
+/* Alternatíva (Dominik 17. 12.): grafitová, navy blue, svetlohnedá. Hnedá = akcent, navy = tmavé pásy, grafit = text.
+   html[data-farba="hneda"]; s grafitovými pásmi namiesto navy: "hneda-grafit" */
+html[data-farba="hneda"], html[data-farba="hneda-grafit"] {
+  --g1: #F2EDE6; --chalk: #F2EDE6; --chalk-2: #F2EDE6; --surface-2: #EEE8E0; --line: #E3DCD2; --chalk-line: #E3DCD2; --line-2: #CFC6BA;
+  --text: #232327; --ink: #232327;
+  --accent: #C8A27C; --accent-on-dark: #86603A; --accent-ink: #86603A; --on-accent: #232327;
+  --accent-light: #D9BC9A; --glow: rgba(200, 162, 124, .28);
+  --deep: #1B2A4A; --deep-2: #131E36; --deep-rgb: 27, 42, 74;
+}
+html[data-farba="hneda-grafit"] { --deep: #232327; --deep-2: #18181B; --deep-rgb: 35, 35, 39; }
+
 /* Tmavé pásy: rovnaké premenné, prepnuté na svetlý text */
 .hero, .cta, .foot {
   --bg: var(--deep); --g1: var(--deep); --surface: rgba(255,255,255,.06); --surface-2: rgba(255,255,255,.1);
   --line: rgba(255,255,255,.16); --line-2: rgba(255,255,255,.32);
   --text: #FFFFFF; --text-2: #E6E6E9; --muted: #B4B4BA; --faint: #8A8A92;
-  --accent-on-dark: #FF9F8F; --accent-ink: #FF9F8F;
+  --accent-on-dark: var(--accent-light); --accent-ink: var(--accent-light);
   color: var(--text);
 }
 .foot { background: var(--deep-2); --bg: var(--deep-2); }
@@ -427,7 +439,7 @@ body::after {
 /* Lososové žiary v pozadí sekcií */
 .hero::before { content: ""; position: absolute; z-index: 1; left: -10%; bottom: -30%; width: 70%; height: 80%; background: radial-gradient(closest-side, var(--glow), transparent); filter: blur(20px); pointer-events: none; }
 .hero-in { z-index: 2; }
-#diagnostika, #tim { background: radial-gradient(60% 50% at 85% 0%, rgba(250,128,114,.14), transparent 70%), var(--g1); }
+#diagnostika, #tim { background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), var(--g1); }
 .light, .light-2 { background-color: var(--g1); }
 .light .lead { color: var(--muted) !important; }
 .pillar, .review, .story { border: 1px solid var(--line); }
@@ -532,7 +544,7 @@ body::after {
 .wd .t { font: 700 13px/1.15 var(--body); text-align: center; hyphens: none; overflow-wrap: normal; min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
 .wd .pm { font-size: 22px; line-height: 1; }
 .wd[aria-pressed="true"] { background: var(--deep); color: #FFFFFF; border-color: var(--deep); }
-.wd[aria-pressed="true"] .t { color: #FF9F8F; }
+.wd[aria-pressed="true"] .t { color: var(--accent-light); }
 .wd .t { animation: none; }
 .wd.changed .t { animation: swap 260ms var(--ease-out); }
 @keyframes swap { from { opacity: 0; transform: skewX(8deg) translateY(6px); } to { opacity: 1; transform: skewX(8deg); } }
