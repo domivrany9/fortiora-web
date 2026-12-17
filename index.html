@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="sk" data-farba="fialova">
+<html lang="sk" data-farba="petrol">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fortiora – silový tréning a fyzioterapia v Prešove</title>
-<meta name="claude:search" content="Návrh webu pre Fortioru, silový tréning a fyzioterapiu v Prešove. Tmavá stránka s veľkými naklonenými nadpismi, čiernobielymi fotkami, zrnitou textúrou a fialovým akcentom. Má interaktívny report diagnostiky a plánovač tréningového týždňa. Obsahuje služby, diagnostiku, tím, ukážkový rezervačný kalendár a časté otázky. Landing page fitness trénera a fyzioterapeuta.">
+<meta name="claude:search" content="Návrh webu pre Fortioru, silový tréning a fyzioterapiu v Prešove. Svetlá stránka s veľkými naklonenými nadpismi, čiernobielymi fotkami, zrnitou textúrou, lososovým akcentom a petrolejovými pásmi. Má jednoduchý príklad výsledku diagnostiky a plánovač tréningového týždňa. Obsahuje služby, diagnostiku, tím, ukážkový rezervačný kalendár a časté otázky. Landing page fitness trénera a fyzioterapeuta.">
 <meta name="description" content="Silový tréner a fyzioterapeut na jednom pláne. Diagnostika, osobné tréningy, online a hybridný coaching v Just Gyme v Prešove. Prvá konzultácia zdarma.">
-<meta name="theme-color" content="#0B0B0C">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -129,36 +129,34 @@
 <h2 class="disp h2 dot">90 minút a vieš, kde si</h2>
 </div>
 <div class="diag">
-<div class="report" id="report" data-reveal>
-<div class="report-head">
-<div><p class="eyebrow" style="margin: 0 0 6px">Report z diagnostiky</p><p class="small muted">Ukážkové čísla, posuň týždne a pozri, čo sledujeme</p></div>
-<p class="wk"><span id="wk-num">0</span><small>. týždeň</small></p>
-</div>
-<div class="report-grid">
-<div class="metric">
-<p class="m-label">Sila extenzie kolena</p>
-<div class="lr"><span>Ľ</span><span class="track"><i id="bar-l"></i></span><b id="val-l">356 N</b></div>
-<div class="lr"><span>P</span><span class="track"><i id="bar-r" class="ref"></i></span><b id="val-r">412 N</b></div>
-<p class="m-foot">Rozdiel strán <b class="hl" id="val-asym">14 %</b> <span class="muted">· cieľ pod 10 %</span></p>
-</div>
-<div class="metric gauge">
-<p class="m-label">Rozsah kolena (Ľ)</p>
-<svg viewBox="0 0 120 70" aria-hidden="true"><path class="g-bg" d="M10 62a50 50 0 0 1 100 0"/><path class="g-fg" id="g-arc" d="M10 62a50 50 0 0 1 100 0" pathLength="180"/></svg>
-<p class="g-val"><b id="val-rom">118°</b><span class="muted"> / 135°</span></p>
-</div>
-<div class="metric chart">
-<p class="m-label">Asymetria v čase</p>
-<svg viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true" id="asym-chart"><path class="c-grid" d="M0 44h320"/><polyline class="c-line" id="c-line" points=""/><circle class="c-dot" id="c-dot" r="5" cx="0" cy="0"/></svg>
-<div class="c-axis"><span>0</span><span>2</span><span>4</span><span>6</span><span>8 týž.</span></div>
+<div class="result" id="result" data-reveal>
+<div class="result-head">
+<div><p class="eyebrow" style="margin: 0 0 6px">Príklad výsledku</p><p class="small muted">Ukážka, ako vyzerá výsledok z diagnostiky. Prepni a porovnaj.</p></div>
+<div class="seg" role="group" aria-label="Kedy meriame">
+<button type="button" class="seg-b" data-state="0" aria-pressed="true">Na začiatku</button>
+<button type="button" class="seg-b" data-state="1" aria-pressed="false">Po 8 týždňoch</button>
 </div>
 </div>
-<label class="scrub"><span class="sr-only">Týždeň spolupráce</span><input type="range" id="wk" min="0" max="8" step="0.01" value="0" aria-valuetext="0. týždeň"></label>
+<div class="res-row">
+<p class="res-q">Sú obe nohy rovnako silné?</p>
+<div class="legs" aria-hidden="true">
+<div class="leg"><span>Ľavá</span><span class="bar"><i id="r-left"></i></span></div>
+<div class="leg"><span>Pravá</span><span class="bar"><i style="--v: 1"></i></span></div>
+</div>
+<p class="res-a" aria-live="polite"><b class="res-big" id="r-diff">14 %</b> <span id="r-diff-t">Ľavá noha je slabšia. Pri behu a skokoch ju preto viac preťažuješ.</span></p>
+</div>
+<div class="res-row">
+<p class="res-q">Ako ďaleko sa ohne koleno?</p>
+<div class="leg one" aria-hidden="true"><span class="bar goal"><i id="r-rom"></i><em style="--g: 1"></em></span></div>
+<p class="res-a" aria-live="polite"><b class="res-big" id="r-rom-v">118°</b> <span id="r-rom-t">z cieľových 135°. Drep do hĺbky zatiaľ nejde bez kompenzácie.</span></p>
+</div>
+<p class="res-foot small muted">Ilustračné čísla, nie skutočný klient. Tvoje výsledky dostaneš po diagnostike.</p>
 </div>
 <ol class="steps" data-reveal style="--d: 80ms">
 <li><span class="n">01</span><div><h3>Rozhovor a dotazníky</h3><p>Prejdeme históriu zranení, ciele a bolesť. Krátke dotazníky nám dajú čísla, ku ktorým sa vrátime.</p></div></li>
 <li><span class="n">02</span><div><h3>Manuálne testovanie</h3><p>Matej otestuje rozsah pohybu, kĺby a svaly. Uvidíme, čo ťa obmedzuje.</p></div></li>
 <li><span class="n">03</span><div><h3>Silová diagnostika</h3><p>Dominik zmeria silu a rozdiely medzi stranami. Máme východiskový bod.</p></div></li>
-<li><span class="n">04</span><div><h3>Plán a opakované merania</h3><p>Z výsledkov poskladáme plán. Rovnaké testy zopakujeme, takže progres vidíš ako v reporte vedľa.</p></div></li>
+<li><span class="n">04</span><div><h3>Plán a opakované merania</h3><p>Z výsledkov poskladáme plán. Rovnaké testy zopakujeme, takže progres vidíš ako v príklade vedľa.</p></div></li>
 </ol>
 </div>
 

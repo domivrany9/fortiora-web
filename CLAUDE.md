@@ -14,9 +14,9 @@ Prenesené z návrhu v Claude Design („Fortiora – návrh webu“) do čisté
 
 ## Pravidlá
 - Texty na webe po slovensky, tykanie, bez zdrobnenín.
-- Farby (Dominik 16. 12.): fialová, čierna, sivá. Čierna `#0B0B0C`, sivé plochy `#111113`/`#1E1E21`, sivý text `#A1A1A6`, akcent `#9B5CFF` (text na čiernej `#B07CFF`). Odtiene na porovnanie: ultra, lila.
-- Celá stránka je zrnitá (`body::after`), tlačidlá a dni sú šikmé (skewX -14°), pred nadpismi sekcií je `//` ako v Dominikovom návrhu.
-- Interaktívne prvky: report diagnostiky s posuvníkom týždňov, plánovač týždňa (fialový pás), bežiaci pás, služby v riadkoch, žiara pod kurzorom.
+- Farby (Dominik 17. 12.): lososová, sivá, biela + doplnková petrolejová. Biela `#FFFFFF`, sivá plocha `#F3F3F4`, text grafit `#1D1D21`, akcent `#FA8072` (lososový text `#B8452F`), tmavé pásy `--deep` `#0F3439` (úvod, CTA, pätička). Na porovnanie `#nahlad`: namornicka, grafit.
+- Celá stránka je jemne zrnitá (`body::after`), tlačidlá a dni sú šikmé (skewX -14°), pred nadpismi sekcií je `//` ako v Dominikovom návrhu.
+- Interaktívne prvky: príklad výsledku diagnostiky (prepínač Na začiatku / Po 8 týždňoch, má byť jednoduchý a zrozumiteľný), plánovač týždňa (lososový pás), bežiaci pás, služby v riadkoch, žiara pod kurzorom.
 - Akcent len na dôležité veci (CTA, čísla, bodka za nadpisom). Nadpisy končia akcentovou bodkou (trieda `.dot`).
 - Písma: Archivo Expanded Black Italic (nadpisy, `--disp`), Inter (text).
 - Fotky čiernobiele cez `--photo-filter`.
@@ -30,5 +30,5 @@ Prenesené z návrhu v Claude Design („Fortiora – návrh webu“) do čisté
 - Doplniť všetko v `[hranatých zátvorkách]`: ceny, dĺžky terapií, priezviská, história, certifikáty, príbehy klientov, Google hodnotenie, kontakt, IČO, sociálne siete, adresu Just Gymu.
 - Booking je len ukážka – napojiť na Google Kalendár (napr. Cal.com embed).
 - EN preklad pokrýva navigáciu, hero, nadpisy sekcií a záverečnú výzvu.
-- Vybrať finálny znak loga (odporúčaný A „Progres“) a odtieň fialovej.
+- Vybrať finálny znak loga (odporúčaný A „Progres“) a doplnkovú farbu.
 - Otestovať na reálnom telefóne (sticky hover, safe area, video).

@@ -125,60 +125,27 @@
   }
 
 
-  // ---------- Report diagnostiky: posuvník = týždne spolupráce (ukážkové čísla) ----------
-  const rep = document.getElementById('report');
-  if (rep) {
-    const ASYM = [14, 13, 11.5, 10, 9, 8, 7, 6.5, 6];
-    const wkIn = document.getElementById('wk');
+  // ---------- Príklad výsledku diagnostiky: prepínač „Na začiatku / Po 8 týždňoch“ ----------
+  const res = document.getElementById('result');
+  if (res) {
+    const STATES = [
+      { left: 0.86, diff: '14 %', diffT: 'Ľavá noha je slabšia. Pri behu a skokoch ju preto viac preťažuješ.', rom: 118, romT: 'z cieľových 135°. Drep do hĺbky zatiaľ nejde bez kompenzácie.' },
+      { left: 0.94, diff: '6 %', diffT: 'Rozdiel je pod hranicou 10 %. Nohy sú vyrovnané a záťaž sa rozloží rovnomerne.', rom: 135, romT: 'Cieľ splnený. Drep do plnej hĺbky ide bez bolesti.' }
+    ];
     const $ = (id) => document.getElementById(id);
-    const lerp = (a, b, t) => a + (b - a) * t;
-    const at = (arr, w) => { const i = Math.min(7, Math.floor(w)); return lerp(arr[i], arr[i + 1], w - i); };
-    const yOf = (a) => 100 - (a / 16) * 100 + 4;
-    const xOf = (w) => (w / 8) * 320;
-    const grid = rep.querySelector('.c-grid');
-    grid.setAttribute('d', 'M0 ' + yOf(10).toFixed(1) + 'h320');
-    function draw(w) {
-      const t = w / 8;
-      const l = lerp(356, 398, t), r = lerp(412, 424, t), rom = lerp(118, 135, t), asym = at(ASYM, w);
-      $('wk-num').textContent = String(Math.round(w));
-      $('val-l').textContent = Math.round(l) + ' N';
-      $('val-r').textContent = Math.round(r) + ' N';
-      $('val-asym').textContent = asym.toFixed(asym % 1 ? 1 : 0).replace('.', ',') + ' %';
-      $('val-rom').textContent = Math.round(rom) + '°';
-      $('bar-l').style.setProperty('--v', (l / 450).toFixed(3));
-      $('bar-r').style.setProperty('--v', (r / 450).toFixed(3));
-      $('g-arc').style.setProperty('--off', (180 - (rom / 135) * 180).toFixed(1));
-      const pts = [];
-      for (let i = 0; i <= Math.floor(w); i++) pts.push(xOf(i).toFixed(1) + ',' + yOf(ASYM[i]).toFixed(1));
-      pts.push(xOf(w).toFixed(1) + ',' + yOf(asym).toFixed(1));
-      $('c-line').setAttribute('points', pts.join(' '));
-      $('c-dot').setAttribute('cx', xOf(w).toFixed(1));
-      $('c-dot').setAttribute('cy', yOf(asym).toFixed(1));
-      wkIn.style.setProperty('--p', (t * 100).toFixed(1) + '%');
-      wkIn.setAttribute('aria-valuetext', Math.round(w) + '. týždeň, rozdiel strán ' + Math.round(asym) + ' percent');
-    }
-    let raf = 0;
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-    wkIn.addEventListener('input', () => { stop(); draw(Number(wkIn.value)); });
-    wkIn.addEventListener('pointerdown', stop);
-    wkIn.addEventListener('keydown', stop);
-    wkIn.addEventListener('change', () => { wkIn.value = String(Math.round(Number(wkIn.value))); draw(Number(wkIn.value)); });
-    draw(0);
-    // Prvé zobrazenie: report sa „nameria“ od 0. po 8. týždeň (raz, dá sa chytiť a prerušiť)
-    const play = () => {
-      if (reduceMotion.matches) { wkIn.value = '8'; draw(8); return; }
-      const t0 = performance.now(), dur = 1800;
-      const step = (now) => {
-        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        wkIn.value = String(e * 8); draw(e * 8);
-        if (k < 1 && raf) raf = requestAnimationFrame(step); else raf = 0;
-      };
-      raf = requestAnimationFrame(step);
+    const btns = res.querySelectorAll('.seg-b');
+    const show = (i) => {
+      const st = STATES[i];
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.state) === i)));
+      res.dataset.state = String(i);
+      $('r-left').style.setProperty('--v', st.left);
+      $('r-rom').style.setProperty('--v', (st.rom / 145).toFixed(3));
+      $('r-diff').textContent = st.diff; $('r-diff-t').textContent = st.diffT;
+      $('r-rom-v').textContent = st.rom + '°'; $('r-rom-t').textContent = st.romT;
     };
-    if ('IntersectionObserver' in window) {
-      const once = new IntersectionObserver(([en]) => { if (en.isIntersecting) { once.disconnect(); setTimeout(play, 250); } }, { threshold: 0.45 });
-      once.observe(rep);
-    } else { play(); }
+    res.querySelector('.goal em').style.setProperty('--g', (135 / 145).toFixed(3));
+    btns.forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.state))));
+    show(0);
   }
 
   // ---------- Plánovač týždňa (ukážka rozdelenia 1 až 4 tréningov) ----------
@@ -387,7 +354,7 @@
 
   // ---------- Náhľad farebných tém: index.html?nahlad=1 (klienti ho nevidia) ----------
   const params = new URLSearchParams(location.search);
-  const THEMES = { fialova: '#9B5CFF', ultra: '#7C3AED', lila: '#C29BFF' };
+  const THEMES = { petrol: '#0F3439', namornicka: '#16224A', grafit: '#232327' };
   const hash = location.hash.slice(1);
   const wanted = params.get('farba') || (THEMES[hash] ? hash : null);
   if (wanted && THEMES[wanted]) document.documentElement.dataset.farba = wanted;
