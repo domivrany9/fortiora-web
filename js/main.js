@@ -354,7 +354,7 @@
 
   // ---------- Náhľad farebných tém: index.html?nahlad=1 (klienti ho nevidia) ----------
   const params = new URLSearchParams(location.search);
-  const THEMES = { petrol: '#0F3439', namornicka: '#16224A', grafit: '#232327' };
+  const THEMES = { grafit: '#232327', petrol: '#0F3439', namornicka: '#16224A' };
   const hash = location.hash.slice(1);
   const wanted = params.get('farba') || (THEMES[hash] ? hash : null);
   if (wanted && THEMES[wanted]) document.documentElement.dataset.farba = wanted;

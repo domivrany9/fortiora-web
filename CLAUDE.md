@@ -14,7 +14,7 @@ Prenesené z návrhu v Claude Design („Fortiora – návrh webu“) do čisté
 
 ## Pravidlá
 - Texty na webe po slovensky, tykanie, bez zdrobnenín.
-- Farby (Dominik 17. 12.): lososová, sivá, biela + doplnková petrolejová. Biela `#FFFFFF`, sivá plocha `#F3F3F4`, text grafit `#1D1D21`, akcent `#FA8072` (lososový text `#B8452F`), tmavé pásy `--deep` `#0F3439` (úvod, CTA, pätička). Na porovnanie `#nahlad`: namornicka, grafit.
+- Farby (Dominik 17. 12.): lososová, sivá, biela + doplnková grafitová. Biela `#FFFFFF`, sivá plocha `#F3F3F4`, text grafit `#1D1D21`, akcent `#FA8072` (lososový text `#B8452F`), tmavé pásy `--deep` `#232327` (úvod, CTA, pätička). Na porovnanie `#nahlad`: petrol, namornicka.
 - Celá stránka je jemne zrnitá (`body::after`), tlačidlá a dni sú šikmé (skewX -14°), pred nadpismi sekcií je `//` ako v Dominikovom návrhu.
 - Interaktívne prvky: príklad výsledku diagnostiky (prepínač Na začiatku / Po 8 týždňoch, má byť jednoduchý a zrozumiteľný), plánovač týždňa (lososový pás), bežiaci pás, služby v riadkoch, žiara pod kurzorom.
 - Akcent len na dôležité veci (CTA, čísla, bodka za nadpisom). Nadpisy končia akcentovou bodkou (trieda `.dot`).

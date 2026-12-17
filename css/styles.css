@@ -1,6 +1,6 @@
 /* Fortiora – štýly
    Všetky farby, písma a časovanie animácií sú v :root, aby sa dali meniť na jednom mieste.
-   Doplnková farba na porovnanie: html[data-farba="namornicka|grafit"]. Predvolená je petrolejová. */
+   Doplnková farba na porovnanie: html[data-farba="petrol|namornicka"]. Predvolená je grafitová. */
 
 :root {
   /* Základ: biela a sivé tóny */
@@ -27,10 +27,10 @@
   --on-accent: #1D1D21;       /* text na lososovom tlačidle (6,7 : 1) */
   --glow: rgba(250, 128, 114, .22);
 
-  /* Doplnková farba – petrolejová (tmavé pásy: úvod, výzva, pätička, vybrané dni) */
-  --deep: #0F3439;
-  --deep-2: #0B272B;
-  --deep-rgb: 15, 52, 57;
+  /* Doplnková farba – grafitová (tmavé pásy: úvod, výzva, pätička, vybrané dni) */
+  --deep: #232327;
+  --deep-2: #18181B;
+  --deep-rgb: 35, 35, 39;
 
   /* Písma */
   --disp: 'Archivo', 'Arial Black', system-ui, sans-serif;
@@ -48,15 +48,15 @@
   --pad: clamp(20px, 4vw, 32px);
 }
 
-/* Doplnková farba na porovnanie (index.html#nahlad): petrolejová (predvolená), námornícka, grafitová */
+/* Doplnková farba na porovnanie (index.html#nahlad): grafitová (predvolená, Dominik 17. 12.), petrolejová, námornícka */
+html[data-farba="petrol"]     { --deep: #0F3439; --deep-2: #0B272B; --deep-rgb: 15, 52, 57; }
 html[data-farba="namornicka"] { --deep: #16224A; --deep-2: #101936; --deep-rgb: 22, 34, 74; }
-html[data-farba="grafit"]     { --deep: #232327; --deep-2: #18181B; --deep-rgb: 35, 35, 39; }
 
 /* Tmavé pásy: rovnaké premenné, prepnuté na svetlý text */
 .hero, .cta, .foot {
   --bg: var(--deep); --g1: var(--deep); --surface: rgba(255,255,255,.06); --surface-2: rgba(255,255,255,.1);
   --line: rgba(255,255,255,.16); --line-2: rgba(255,255,255,.32);
-  --text: #FFFFFF; --text-2: #E4ECED; --muted: #A9C3C6; --faint: #7E9A9D;
+  --text: #FFFFFF; --text-2: #E6E6E9; --muted: #B4B4BA; --faint: #8A8A92;
   --accent-on-dark: #FF9F8F; --accent-ink: #FF9F8F;
   color: var(--text);
 }
@@ -540,7 +540,7 @@ body::after {
 .band :focus-visible { outline-color: var(--deep); }
 @media (max-width: 560px) { .week-days { grid-template-columns: repeat(4, minmax(0, 1fr)); } .wd { min-height: 104px; } }
 
-/* CTA pás je petrolejový so žiarou, aby lososový pás vyššie ostal jediný */
+/* CTA pás je grafitový so žiarou, aby lososový pás vyššie ostal jediný */
 .cta { background: radial-gradient(60% 120% at 0% 100%, var(--glow), transparent 70%), var(--g1); color: var(--text); border-top: 1px solid var(--line); }
 .cta .btn-dark::before { background: var(--accent); }
 .cta .btn-dark { color: var(--on-accent); }
@@ -568,6 +568,6 @@ body::after {
   .nav { background: var(--bg); border-bottom-color: #8A8A92; }
 }
 
-/* Tlačidlo v lososovom páse: petrolejové */
+/* Tlačidlo v lososovom páse: grafitové */
 .band .btn-dark::before { background: var(--deep); }
 .band .btn-dark { color: #FFFFFF; }
